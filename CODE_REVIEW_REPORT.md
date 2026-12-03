@@ -77,8 +77,37 @@ For each reviewer, document **finding ID; reviewer; related misuse case, assuran
 
 #### 3.2 Asset Upload and Private Access — Matthew
 
-**Reviewed code paths:** TBD  
-**Findings/evidence:** Pending review.
+**Reviewed Commit:** `c78f569ed4061b97a3aadacb851fc0e39b3788cf`  
+https://github.com/immich-app/immich/commit/c78f569ed4061b97a3aadacb851fc0e39b3788cf
+
+**Reviewed code paths:**
+
+| File | Component | Role (with line location) |
+| --- | --- | --- |
+| `server/src/utils/access.ts` | Authorization Helpers | requireAccess (48), checkOtherAccess (154), requireElevatedPermission (438) |
+| `server/src/repositories/access.repository.ts` | Access Queries | AssetAccess.checkAlbumAccess (148), checkOwnerAccess (189), checkPartnerAccess (206) |
+| `server/src/services/asset-media.service.ts` | Upload | uploadAsset (132) |
+| `server/src/services/asset-media.service.ts` | Retrieval | downloadOriginal (249), viewThumbnail (265), playbackVideo (302) |
+| `server/src/services/asset.service.ts` | Asset Mutation | update (88), updateAll (142) |
+| `server/src/utils/search-filter.ts` | Search Policy | applyLockedVisibilityPolicy (43) |
+| `server/src/dtos/asset-media.dto.ts, server/src/dtos/asset.dto.ts` | Input Schemas | Upload/Update DTOs |
+
+**Findings/evidence:**
+
+**Finding 1 -** Locked assets are still accessible to album members after a single-asset visibility change
+
+**CWE:** CWE-863 (Incorrect Authorization)
+**Related Artifiact:** SR-ASSET-05, SR-ASSET-06, the misuse case "Bypass Locked Folder Protection"
+
+**Evidence:** The bulk endpoint `PUT /assets` removes an asset from every album when it gets locked, as shown in Lines 188-193 in asset.service.ts
+
+The single-asset endpoint `PUT /assets/:id` accepts the same `visibility` field in asset.dto.ts (19) and writes it as asset,service.ts (107) with no album removal. Also, `checkAlbumAccess` does not apply a visibility filter like `checkOwnerAccess` (199) and `checkPartnerAccess` (219-224) do.
+
+**Impact:** An asset that is in a shared album and locked via the single-asset endpoint will keep its album membership and stay readable/downloadable by other album members even without a PIN-elevated session.
+
+**Mitigation:** Add the visibility predicate to `checkAlbumAccess` so the restriction is held at the query level no matter how an asset becomes locked.
+
+**Status:** Confirmed by code inspection, not tested.
 
 #### 3.3 Shared Albums and Public Links — Dillon
 
