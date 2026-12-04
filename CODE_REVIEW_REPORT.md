@@ -96,7 +96,7 @@ https://github.com/immich-app/immich/commit/c78f569ed4061b97a3aadacb851fc0e39b37
 
 **Finding 1 -** Locked assets are still accessible to album members after a single-asset visibility change
 
-**CWE:** CWE-863
+**CWE:** CWE-863  
 **Related Artifiact:** SR-ASSET-05, SR-ASSET-06, the misuse case "Bypass Locked Folder Protection"
 
 **Evidence:** The bulk endpoint `PUT /assets` removes an asset from every album when it gets locked, as shown in Lines 188-193 in asset.service.ts
@@ -111,7 +111,7 @@ The single-asset endpoint `PUT /assets/:id` accepts the same `visibility` field 
 
 **Finding 2 -** Owner access path filters locked visibility by deny-list
 
-**CWE:** CWE-269
+**CWE:** CWE-269  
 **Related Artifact:** SR-ASSET-06
 
 **Evidence:** `checkOwnerAccess` in `access.repository.ts` on Line 199 excludes a named value while `checkPartnerAccess` on that same class enumerates the values that it permits. 
@@ -124,8 +124,30 @@ The single-asset endpoint `PUT /assets/:id` accepts the same `visibility` field 
 
 **Finding 3 -** Upload ownership is server-derived
 
-**CWE:** CWE-639
-**Related Artifact:** 
+**CWE:** CWE-639  
+**Related Artifact:** SR-ASSET-01
+
+**Evidence:** `AssetMediaCreateSchema` in `asset-media.service.ts` declares no owner field and `uploadAsset` sets `ownerID: auth.user.id` directly from the authenticated principal. New assets are set to default to `visibility: dto.visibility ?? AssetVisibility.Timeline` so an omitted value does not produce an unintended state, and a per-user quote is enforced before written at line 147. 
+
+SR-ASSET-01 is implemented as intended, there is no weakness identified. 
+
+**Finding 4 -** Client-Supplied asset reference on upload is access-checked
+
+**CWE:** CWE-639  
+**Related Artifact:** Misuse Case 2.2 (Access another member's private assets)
+
+**Evidence:** `livePhotoVideoId` in `asset-media.service.ts` is the only identifier accepted at upload that is provided by the client. `Permission.AssetUpdate` is required on the identifier by the session path, and the shared-link path requires both shared-link access and owner access with the elevation flag coded to false so a locked asset can never be linked through sharing.
+
+No weakness identified.
+
+**Finding 5 -** Authorization Failures do not disclose resource existence
+
+**CWE:** CWE-200  
+**Related Artifact:** SR-ASSET-03
+
+**Evidence:** `requireAccess` in `access.ts` compares the requested identifier against the allowed set and outputs a single `BadRequestException` that reads `Not Found or no <permission> access`. A nonexistent identifier and an unauthorized identifier produce the same response, preventing enumeration of other users' asset IDs.
+
+SR-ASSET-03 is implemented as intended, no weakness identified. 
 
 #### 3.3 Shared Albums and Public Links — Dillon
 
