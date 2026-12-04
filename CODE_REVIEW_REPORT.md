@@ -96,7 +96,7 @@ https://github.com/immich-app/immich/commit/c78f569ed4061b97a3aadacb851fc0e39b37
 
 **Finding 1 -** Locked assets are still accessible to album members after a single-asset visibility change
 
-**CWE:** CWE-863 (Incorrect Authorization)
+**CWE:** CWE-863
 **Related Artifiact:** SR-ASSET-05, SR-ASSET-06, the misuse case "Bypass Locked Folder Protection"
 
 **Evidence:** The bulk endpoint `PUT /assets` removes an asset from every album when it gets locked, as shown in Lines 188-193 in asset.service.ts
@@ -108,6 +108,24 @@ The single-asset endpoint `PUT /assets/:id` accepts the same `visibility` field 
 **Mitigation:** Add the visibility predicate to `checkAlbumAccess` so the restriction is held at the query level no matter how an asset becomes locked.
 
 **Status:** Confirmed by code inspection, not tested.
+
+**Finding 2 -** Owner access path filters locked visibility by deny-list
+
+**CWE:** CWE-269
+**Related Artifact:** SR-ASSET-06
+
+**Evidence:** `checkOwnerAccess` in `access.repository.ts` on Line 199 excludes a named value while `checkPartnerAccess` on that same class enumerates the values that it permits. 
+
+**Impact:** Currently no impact, but any potential future visibility state would be accessible by default on the owner path.
+
+**Mitigation:** Enumerate permitted values.
+
+**Status:** Confirmed by code inspection.
+
+**Finding 3 -** Upload ownership is server-derived
+
+**CWE:** CWE-639
+**Related Artifact:** 
 
 #### 3.3 Shared Albums and Public Links — Dillon
 
