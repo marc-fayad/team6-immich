@@ -281,9 +281,10 @@ Drawing from the scenario analysis, CWE list and previous threat modelling work,
 
 ### 7. Team Collaboration and GitHub Task Tracking
 
-**Team repository:** [Insert Team 6 GitHub repository URL]  
-**Project board:** TBD  
-**Assigned issues and pull requests:** TBD
+**Team repository** — [Team 6 Immich repository](https://github.com/marc-fayad/team6-immich)
+**Project board** — [Immich Project Board](https://github.com/users/marc-fayad/projects/1)
+**Assigned issues and pull requests:** 
+- **Marc Fayad** — [Issue #35: Administrative Access and User Management](https://github.com/marc-fayad/team6-immich/issues/35). Covers the manual review in Section 3.4, the Semgrep scan in Section 4, and the related risk assessment and upstream documentation proposal.
 
 ### 8. Individual Reflections
 
