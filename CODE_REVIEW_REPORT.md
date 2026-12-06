@@ -191,7 +191,7 @@ Suggestion: Limit which external role(s) are used to determine elevated local pe
 | npm Audit version pending execution| Server-side npm dependencies and lockfile | evidence/npm-audit.json | Pending execution|
 | Gitleaks version pending execution |Source repository and Git history for exposed credentials | evidence/gitleaks-report.json| Pending execution |
 | Manual security review - November 26, 2026| Authentication service, OAuth repository and relevant upstream advisory | https://github.com/immich-app/immich/security/advisories/GHSA-7j23-rprg-3g5q)| Preliminary findings documented |
-
+| Semgrep Community Edition 1.188.0 | Seven Immich TypeScript files covering admin routes, authentication, setup, and user management. Scanned December 6, 2026, at commit `a703878` using `p/typescript`. | [Semgrep JSON output](reports/semgrep-admin.json) | 74 rules ran. Zero findings and zero scan errors. |
 
 **Limitations and false positives:** TBD.
 
