@@ -296,7 +296,7 @@ Drawing from the scenario analysis, CWE list and previous threat modelling work,
 
 **Assigned issues and pull requests:** 
 
-- **Marc Fayad** — [Issue #35: Administrative Access and User Management](https://github.com/marc-fayad/team6-immich/issues/35). Covers the manual review in Section 3.4, the Semgrep scan in Section 4, and the related risk assessment and upstream documentation proposal.
+- **Marc Fayad** — [Issue #35: Administrative Access and User Management](https://github.com/marc-fayad/team6-immich/issues/35) · [Merged PR #40: Administrative access analysis](https://github.com/marc-fayad/team6-immich/pull/40). The review covers administrative authorization and user management, with Semgrep results, risk findings, and a proposed upstream documentation improvement.
 
 ### 8. Individual Reflections
 
