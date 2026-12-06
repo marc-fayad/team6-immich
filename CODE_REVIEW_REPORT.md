@@ -87,8 +87,27 @@ For each reviewer, document **finding ID; reviewer; related misuse case, assuran
 
 #### 3.4 Administrative Access and User Management — Marc
 
-**Reviewed code paths:** TBD  
-**Findings/evidence:** Pending review.
+**Reviewed code paths:**
+
+| Code path | Security-sensitive functionality |
+|---|---|
+| [`user-admin.controller.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/user-admin.controller.ts#L26-L98) | Administrator-only account creation, updates, and deletion. |
+| [`auth.guard.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/middleware/auth.guard.ts#L99-L122) and [`auth.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/auth.service.ts#L259-L282) | Enforcement of administrator status and API key permissions. |
+| [`user-admin.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user-admin.service.ts#L65-L131) and [`user.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user.service.ts#L265-L315) | Administrative account and role updates, deletion safeguards, and background removal of user files and records. |
+| [`auth.controller.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/auth.controller.ts#L90-L99) and [`base.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/base.service.ts#L337-L346) | First-admin registration and setup eligibility. |
+
+**Findings/evidence:**
+
+**Reviewer** — Marc Fayad  
+**Reviewed commit** — [`a703878dd77033f004c065951ab13622e35190bf`](https://github.com/immich-app/immich/commit/a703878dd77033f004c065951ab13622e35190bf)  
+**Review method** — Manual source review of administrative routes, authorization checks, and account-management services.  
+**Related prior work** — The [Administrative Access and User Management misuse cases](https://github.com/marc-fayad/team6-immich/blob/main/USE_MISUSE_CASE_ANALYSIS.md#24-administrative-access-and-user-management) cover unauthorized staff attempting administrative actions and misuse of a compromised administrator account. The review addresses requirements SR-ADMIN-01 through SR-ADMIN-04.
+
+1. **ADMIN-01 — Administrative authorization and role changes (CWE-862, CWE-863, CWE-266 review targets).** The account creation, update, and deletion routes require administrator status and declare operation-specific permissions. The guard passes these requirements to `AuthService.authenticate()`, which rejects standard users on admin routes and checks permission scope when an API key is used. The update service also rejects attempts by an administrator to change their own admin status. **Impact:** These controls protect studio staff accounts from unauthorized administration. **Recommendation:** Verify regression coverage for denied staff requests and API keys without the required permission. **Status:** Controls observed in source. No authorization bypass was identified in the reviewed paths.
+
+2. **ADMIN-02 — First-admin registration during setup (CWE-266 candidate).** The signup route allows unauthenticated registration only while setup is enabled and no administrator exists. If the studio makes Immich remotely reachable before completing onboarding, an unintended registrant could receive administrator privileges. **Impact:** An unintended administrator could control staff account provisioning. **Recommendation:** Complete initial setup on a trusted network before enabling remote access. **Status:** Setup behavior verified in source. Studio deployment exposure was not verified.
+
+3. **ADMIN-03 — Account deletion through a compromised administrator account (CWE-269 review target).** The service prevents administrators from deleting their own accounts, but an authorized administrator can request immediate deletion of another user. The background worker removes the target user’s files and records. **Impact:** A compromised administrator could remove client media and disrupt delivery. **Recommendation:** Use dedicated administrator accounts and maintain independent backups with a tested recovery process. **Status:** Authorized behavior verified in source. This is a residual risk under the compromised-admin misuse case.
 
 #### 3.5 OAuth/OIDC and External Authentication — Adu
 
