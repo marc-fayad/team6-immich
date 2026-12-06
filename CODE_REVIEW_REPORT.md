@@ -20,7 +20,7 @@ Our team will use a combination of **scenario/weakness-based review** and a **CW
 | Christian | Authentication and login | To identify | Authentication misuse case |
 | Matthew | Asset upload and private access | To identify | Asset access misuse case |
 | Dillon | Shared albums and public links | To identify | Sharing misuse case |
-| Marc | Administrative access and user management | To identify | Administrative misuse case |
+| Marc | Administrative access and user management | [Reviewed code paths in Section 3.4](#34-administrative-access-and-user-management--marc) | [Administrative Access and User Management misuse cases](USE_MISUSE_CASE_ANALYSIS.md#24-administrative-access-and-user-management) |
 | Adu | OAuth/OIDC and external authentication | To identify | External authentication misuse case |
 
 Record the Immich repository version/commit reviewed: **TBD**.
