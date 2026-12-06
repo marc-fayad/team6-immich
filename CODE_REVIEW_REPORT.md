@@ -227,6 +227,8 @@ The findings are assessed in the context of the hypothetical professional photog
 |OAuth-F06 |External role and privilege mapping|CWE-269|getRoleClaim()|Low | High |Medium |Configuration-dependent|
 |OAuth-F07|Redirect URI validation|CWE-601|resolveRedirectUri()|Medium|Medium |Medium|Pending verification|
 |OAuth-F08|Session expiration and replay prevention |CWE-613 |Authentication session lifecycle |Medium|High|High|Pending verification  |
+| ADMIN-02 | First administrator registration | CWE-266 (candidate) | [Setup eligibility check](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/base.service.ts#L337-L346) | Low if setup is private. Higher if the instance is reachable before onboarding. | High | High if exposed during setup | Setup behavior verified in source. Studio exposure remains unverified. |
+| ADMIN-03 | Account deletion through a compromised administrator account | CWE-269 (review target) | [Account deletion service](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user-admin.service.ts#L109-L131) | Low, assuming administrator access is tightly controlled | High | Medium under that assumption | Authorized deletion behavior verified in source. Residual risk depends on administrator account security and tested backups. |
 
 <img width="726" height="682" alt="image" src="https://github.com/user-attachments/assets/eb91d606-25a1-4c08-8a10-b5ace0ce7ec7" />
 
