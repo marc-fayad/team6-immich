@@ -87,8 +87,45 @@ For each reviewer, document **finding ID; reviewer; related misuse case, assuran
 
 #### 3.4 Administrative Access and User Management — Marc
 
-**Reviewed code paths:** TBD  
-**Findings/evidence:** Pending review.
+**Reviewed code paths:**
+
+| Code path | Security-sensitive functionality |
+|---|---|
+| [`user-admin.controller.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/user-admin.controller.ts#L26-L98) | Administrator-only account creation, updates, and deletion. |
+| [`auth.guard.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/middleware/auth.guard.ts#L99-L122) and [`auth.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/auth.service.ts#L259-L282) | Enforcement of administrator status and API key permissions. |
+| [`user-admin.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user-admin.service.ts#L65-L131) and [`user.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user.service.ts#L265-L315) | Administrative account and role updates, deletion safeguards, and background removal of user files and records. |
+| [`auth.controller.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/auth.controller.ts#L90-L99) and [`base.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/base.service.ts#L337-L346) | First-admin registration and setup eligibility. |
+
+**Findings/evidence:**
+
+**Reviewer** — Marc Fayad  
+**Reviewed commit** — [`a703878dd77033f004c065951ab13622e35190bf`](https://github.com/immich-app/immich/commit/a703878dd77033f004c065951ab13622e35190bf)  
+**Review method** — Manual source review of administrative routes, authorization checks, and account-management services.  
+**Related prior work** — The [Administrative Access and User Management misuse cases](https://github.com/marc-fayad/team6-immich/blob/main/USE_MISUSE_CASE_ANALYSIS.md#24-administrative-access-and-user-management) cover unauthorized staff attempting administrative actions and misuse of a compromised administrator account. The review addresses requirements SR-ADMIN-01 through SR-ADMIN-04.
+
+1. **ADMIN-01 — Administrative authorization and role changes (CWE-862, CWE-863, CWE-266 review targets).** The account creation, update, and deletion routes require administrator status and declare operation-specific permissions. The guard passes these requirements to `AuthService.authenticate()`, which rejects standard users on admin routes and checks permission scope when an API key is used. The update service also rejects attempts by an administrator to change their own admin status.
+   
+   **Impact:** These controls protect studio staff accounts from unauthorized administration.
+
+   **Recommendation:** Verify regression coverage for denied staff requests and API keys without the required permission.
+
+   **Status:** Controls observed in source. No authorization bypass was identified in the reviewed paths.
+
+3. **ADMIN-02 — First-admin registration during setup (CWE-266 candidate).** The signup route allows unauthenticated registration only while setup is enabled and no administrator exists. If the studio makes Immich remotely reachable before completing onboarding, an unintended registrant could receive administrator privileges.
+   
+   **Impact:** An unintended administrator could control staff account provisioning.
+
+   **Recommendation:** Complete initial setup on a trusted network before enabling remote access.
+
+   **Status:** Setup behavior verified in source. Studio deployment exposure was not verified.
+
+5. **ADMIN-03 — Account deletion through a compromised administrator account (CWE-269 review target).** The service prevents administrators from deleting their own accounts, but an authorized administrator can request immediate deletion of another user. The background worker removes the target user’s files and records.
+   
+   **Impact:** A compromised administrator could remove client media and disrupt delivery.
+
+   **Recommendation:** Use dedicated administrator accounts and maintain independent backups with a tested recovery process.
+
+   **Status:** Authorized behavior verified in source. This is a residual risk under the compromised-admin misuse case.
 
 #### 3.5 OAuth/OIDC and External Authentication — Adu
 
@@ -163,7 +200,7 @@ Suggestion: Limit which external role(s) are used to determine elevated local pe
 | npm Audit version pending execution| Server-side npm dependencies and lockfile | evidence/npm-audit.json | Pending execution|
 | Gitleaks version pending execution |Source repository and Git history for exposed credentials | evidence/gitleaks-report.json| Pending execution |
 | Manual security review - November 26, 2026| Authentication service, OAuth repository and relevant upstream advisory | https://github.com/immich-app/immich/security/advisories/GHSA-7j23-rprg-3g5q)| Preliminary findings documented |
-
+| Semgrep Community Edition 1.188.0 | Seven Immich TypeScript files covering admin routes, authentication, setup, and user management. Scanned December 6, 2026, at commit `a703878` using `p/typescript`. | [Semgrep JSON output](reports/semgrep-admin.json) | 74 rules ran. Zero findings and zero scan errors. |
 
 **Limitations and false positives:** TBD.
 
@@ -199,6 +236,8 @@ The findings are assessed in the context of the hypothetical professional photog
 |OAuth-F06 |External role and privilege mapping|CWE-269|getRoleClaim()|Low | High |Medium |Configuration-dependent|
 |OAuth-F07|Redirect URI validation|CWE-601|resolveRedirectUri()|Medium|Medium |Medium|Pending verification|
 |OAuth-F08|Session expiration and replay prevention |CWE-613 |Authentication session lifecycle |Medium|High|High|Pending verification  |
+| ADMIN-02 | First administrator registration | CWE-266 (candidate) | [Setup eligibility check](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/base.service.ts#L337-L346) | Low if setup is private. Higher if the instance is reachable before onboarding. | High | High if exposed during setup | Setup behavior verified in source. Studio exposure remains unverified. |
+| ADMIN-03 | Account deletion through a compromised administrator account | CWE-269 (review target) | [Account deletion service](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user-admin.service.ts#L109-L131) | Low, assuming administrator access is tightly controlled | High | Medium under that assumption | Authorized deletion behavior verified in source. Residual risk depends on administrator account security and tested backups. |
 
 <img width="726" height="682" alt="image" src="https://github.com/user-attachments/assets/eb91d606-25a1-4c08-8a10-b5ace0ce7ec7" />
 
@@ -234,6 +273,7 @@ Drawing from the scenario analysis, CWE list and previous threat modelling work,
 |UC-06|Code enhancement|Reduce logging of highly confidential OAuth profile information.|Lowers risk of information leakage|Proposed|
 |UC-07|Documentation|Create documentation to securely map external roles and allocate administrative permissions.|Lowers risk of privilege escalation|Proposed|
 |UC-08|Design documentation|Create a security orientated data flow for the OAuth/ OIDC implementation, including trust zones|Enhances both maintainability and security.|Proposed|
+|UC-09|Documentation|Expand Immich’s [post-install guide](https://docs.immich.app/install/post-install/) with a first-run checklist. Instruct administrators to complete first-admin registration on a trusted network before enabling remote access.|Reduces the risk identified in ADMIN-02 by limiting who can reach the instance while first-admin registration is available.|Proposed|
 
 **Upstream issue/PR/discussion links (if any):** TBD.
 
@@ -250,9 +290,13 @@ Drawing from the scenario analysis, CWE list and previous threat modelling work,
 
 ### 7. Team Collaboration and GitHub Task Tracking
 
-**Team repository:** [Insert Team 6 GitHub repository URL]  
-**Project board:** TBD  
-**Assigned issues and pull requests:** TBD
+**Team repository** — [Team 6 Immich repository](https://github.com/marc-fayad/team6-immich)
+
+**Project board** — [Immich Project Board](https://github.com/users/marc-fayad/projects/1)
+
+**Assigned issues and pull requests:** 
+
+- **Marc Fayad** — [Issue #35: Administrative Access and User Management](https://github.com/marc-fayad/team6-immich/issues/35). Covers the manual review in Section 3.4, the Semgrep scan in Section 4, and the related risk assessment and upstream documentation proposal.
 
 ### 8. Individual Reflections
 
@@ -268,7 +312,7 @@ Pending.
 Pending.
 
 #### Marc
-Pending.
+In this part of the project, I learned how to review code from start to finish. I was able to trace an administrative request from the API endpoint through authorization checks into the service that changes the account. To do so, I compared our misuse cases, learning how those tied in. Immich checks administrator status to prevent regular staff from managing users, but someone who gets into an admin account can still misuse the permissions it has. The automated scan, semgrep, that I did had zero findings, while the manual review helped me identify risks related to first-time setups and account deletion.
 
 #### Adu
 I learnt how to utilize software security engineering techniques. I undertook a code analysis of both Immich and external code relating to its OAuth/OIDC and authentication features in order to detect possible security issues. I learnt how to use scenario analysis and CWE lists to analyze code and recognize and assess potential security issues. I further learnt how to relate these to previously produced threat models and misuse cases. My knowledge of authentication was also expanded. This included areas such as OAuth state checks, PKCE, authentication, user account association and session handling. Furthermore, I learnt how to distinguish between a potential and an actual security issue. I recognized that whilst recognizing questionable code is an essential step, this should then be substantiated and verified. What was most beneficial?I found the code analysis to be particularly beneficial as it enabled me to practically utilize my knowledge of software security. Relating threat models and misuse cases to sections of code enabled me to recognize how a malicious actor may take advantage of a software’s authentication features. In addition, I found it beneficial to learn about automated security analysis tools (such as Semgrep, CodeQL and Gitleaks). These can be used alongside manual code analysis and are effective at assisting in the detection of security issues.Overall, I found it most beneficial to learn how to methodically address software security. This includes threat modelling, code analysis, risk assessment and suggesting enhancements. Consequently, my knowledge of secure software development was enhanced and I further recognized the significance of embedding security within software engineering processes.
