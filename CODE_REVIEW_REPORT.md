@@ -264,6 +264,7 @@ Drawing from the scenario analysis, CWE list and previous threat modelling work,
 |UC-06|Code enhancement|Reduce logging of highly confidential OAuth profile information.|Lowers risk of information leakage|Proposed|
 |UC-07|Documentation|Create documentation to securely map external roles and allocate administrative permissions.|Lowers risk of privilege escalation|Proposed|
 |UC-08|Design documentation|Create a security orientated data flow for the OAuth/ OIDC implementation, including trust zones|Enhances both maintainability and security.|Proposed|
+|UC-09|Documentation|Expand Immich’s [post-install guide](https://docs.immich.app/install/post-install/) with a first-run checklist. Instruct administrators to complete first-admin registration on a trusted network before enabling remote access.|Reduces the risk identified in ADMIN-02 by limiting who can reach the instance while first-admin registration is available.|Proposed|
 
 **Upstream issue/PR/discussion links (if any):** TBD.
 
