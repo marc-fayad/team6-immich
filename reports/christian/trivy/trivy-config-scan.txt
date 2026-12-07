@@ -1,0 +1,8 @@
+2026-12-07T13:33:14-06:00	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-07T13:33:14-06:00	INFO	[checks-client] Need to update the checks bundle
+2026-12-07T13:33:14-06:00	INFO	[checks-client] Downloading the checks bundle...
+234.57 KiB / 234.57 KiB [--------------------------------------------------------------------------] 100.00% ? p/s 100ms2026-12-07T13:33:16-06:00	INFO	[terraform scanner] Scanning root module	file_path="deployment/modules/cloudflare/docs"
+2026-12-07T13:33:16-06:00	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="cloudflare_account_id, prefix_event_type, prefix_name, tf_state_postgres_conn_str"
+2026-12-07T13:33:16-06:00	INFO	[terraform scanner] Scanning root module	file_path="deployment/modules/cloudflare/docs-release"
+2026-12-07T13:33:16-06:00	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="cloudflare_account_id, prefix_name, tf_state_postgres_conn_str"
+2026-12-07T13:33:16-06:00	INFO	Detected config files	num=7

@@ -1,0 +1,743 @@
+[
+  {
+    "ecosystem": "npm",
+    "name": "tinypool",
+    "version": "1.1.1",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 9.5,
+    "advisories": [
+      "GHSA-5gmw-xhrv-c9v3",
+      "GHSA-85c8-ppgw-ccpr"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "tar",
+    "version": "6.2.1",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 25,
+    "max_cvss": 9.2,
+    "advisories": [
+      "GHSA-23hp-3jrh-7fpw",
+      "GHSA-343g-5v7x-x325",
+      "GHSA-34x7-hfp2-rc4v",
+      "GHSA-5qxq-cgm8-6j7r",
+      "GHSA-7c32-79xj-j3jp",
+      "GHSA-83g3-92jg-28cx",
+      "GHSA-8qq5-rm4j-mr97",
+      "GHSA-8x88-c5mf-7j5w",
+      "GHSA-9239-v992-p74f",
+      "GHSA-9hmx-4f52-v64x",
+      "GHSA-9ppj-qmqm-q256",
+      "GHSA-ffhw-4r4q-5cwv",
+      "GHSA-gvrf-jx37-rjv5",
+      "GHSA-gvwx-54wh-qm9j",
+      "GHSA-hqgx-p3r3-2cfg",
+      "GHSA-mhqm-9wj8-w7r4",
+      "GHSA-mpg7-vg3p-wc3m",
+      "GHSA-qffp-2rhf-9h96",
+      "GHSA-qv2w-fc3h-pm27",
+      "GHSA-r292-9mhp-454m",
+      "GHSA-r6q2-hw4h-h46w",
+      "GHSA-vmf3-w455-68vh",
+      "GHSA-w8wr-v893-vjvp",
+      "GHSA-wpwg-r92p-fjjh",
+      "GHSA-xm6h-2993-3ch9"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "cross-spawn",
+    "version": "7.0.6",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 3,
+    "max_cvss": 9.2,
+    "advisories": [
+      "GHSA-ghv9-86vm-4v8m",
+      "GHSA-m6qr-m48x-3xhh",
+      "GHSA-w3gc-668g-rf8f"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "shell-quote",
+    "version": "1.10.0",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 9.2,
+    "advisories": [
+      "GHSA-pqg4-j6r4-53mv"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "websocket-driver",
+    "version": "0.7.5",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 8,
+    "max_cvss": 9.1,
+    "advisories": [
+      "GHSA-7487-9gcw-9w8w",
+      "GHSA-9g4r-f5gq-qjrr",
+      "GHSA-c4gv-fww2-jp3r",
+      "GHSA-j7r2-xppq-m353",
+      "GHSA-mxfr-rg9v-vp3c",
+      "GHSA-pgmr-8h6h-x8vv",
+      "GHSA-v36f-rjg3-3v46",
+      "GHSA-v674-7268-hvqh"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "joi",
+    "version": "17.13.4",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 5,
+    "max_cvss": 8.7,
+    "advisories": [
+      "GHSA-4528-x5fx-h6hg",
+      "GHSA-6h2x-m376-mqjq",
+      "GHSA-6w3j-5fw6-r9vr",
+      "GHSA-gg4h-3hg2-grpc",
+      "GHSA-wr44-6hxh-3jwq"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "image-size",
+    "version": "2.0.2",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 8.7,
+    "advisories": [
+      "GHSA-5p2g-fcmc-qvqq",
+      "GHSA-w3rx-r6r6-pgpr"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "immutable",
+    "version": "5.1.6",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 8.7,
+    "advisories": [
+      "GHSA-v56q-mh7h-f735",
+      "GHSA-xvcm-6775-5m9r"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "follow-redirects",
+    "version": "1.16.0",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 3,
+    "max_cvss": 8.2,
+    "advisories": [
+      "GHSA-8r9p-f939-6h3c",
+      "GHSA-mrwp-f3q8-3g9p",
+      "GHSA-q3jh-wrc6-jgq8"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "svgo",
+    "version": "3.3.4",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 8.2,
+    "advisories": [
+      "GHSA-4vpr-x523-8j87",
+      "GHSA-w27v-7q3p-w38r"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "zod",
+    "version": "4.4.3",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 8.2,
+    "advisories": [
+      "GHSA-mrhx-c7xc-m3w5"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "serialize-javascript",
+    "version": "6.0.2",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 3,
+    "max_cvss": 8.1,
+    "advisories": [
+      "GHSA-5c6j-r48x-rmvq",
+      "GHSA-m5mm-p8h7-m29v",
+      "GHSA-qj8w-gfj5-8c6v"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "systeminformation",
+    "version": "5.33.15",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 7.8,
+    "advisories": [
+      "GHSA-3f7j-7jwc-fxfj"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "brace-expansion",
+    "version": "1.1.15",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 6,
+    "max_cvss": 7.7,
+    "advisories": [
+      "GHSA-3jxr-9vmj-r5cp",
+      "GHSA-6j4f-fj2g-mc7p",
+      "GHSA-mh99-v99m-4gvg",
+      "GHSA-q2hr-2g5m-vwhr",
+      "GHSA-qhr7-859c-m2p7",
+      "GHSA-rgw5-rvv9-x895"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "dompurify",
+    "version": "3.4.12",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 7,
+    "max_cvss": 7.6,
+    "advisories": [
+      "GHSA-55q2-fjhq-7xh7",
+      "GHSA-6688-9rhm-gjv2",
+      "GHSA-c6gr-qvv4-5v3f",
+      "GHSA-cg2g-xh64-v4q7",
+      "GHSA-hrxw-jjj6-2g2j",
+      "GHSA-mrv2-3pqr-j5jr",
+      "GHSA-qm7q-q8h9-jg8q"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "fast-uri",
+    "version": "3.1.4",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 11,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-333x-w4r6-6crp",
+      "GHSA-5jgf-p345-68v8",
+      "GHSA-7p8r-x3mc-p8w7",
+      "GHSA-f65p-4m7j-42xc",
+      "GHSA-fph4-wmhf-6fwf",
+      "GHSA-hrr3-gc8f-f4qj",
+      "GHSA-jqff-g426-hqxp",
+      "GHSA-qw65-cvwx-89v3",
+      "GHSA-w74x-v6f9-j3xg",
+      "GHSA-wjr9-j795-jxcr",
+      "GHSA-xhq7-xmqj-769h"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@sveltejs/kit",
+    "version": "2.70.3",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 6,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-27mw-82g8-phjj",
+      "GHSA-3r8g-jcqq-3p5j",
+      "GHSA-6cf5-gc4q-fm3x",
+      "GHSA-mw6w-2fmv-pvw3",
+      "GHSA-pfhg-q3qv-9q6r",
+      "GHSA-rqp5-r3wg-vg35"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "launch-editor",
+    "version": "2.14.1",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 3,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-587h-7wmj-h5pm",
+      "GHSA-698v-4r3x-3vcv",
+      "GHSA-r825-w8mm-5pxw"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "engine.io",
+    "version": "6.6.11",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-c8pq-854x-25q2",
+      "GHSA-v775-f652-7rv6"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "http-proxy-middleware",
+    "version": "2.0.10",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-hvp5-3mrg-q5hg",
+      "GHSA-vp89-2qrg-8fwc"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "ws",
+    "version": "8.20.1",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-37g9-w4hg-h9qr",
+      "GHSA-96hv-2xvq-fx4p"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "body-parser",
+    "version": "1.20.6",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-27r3-jxmh-p828"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "uuid",
+    "version": "8.3.2",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-w5hq-g745-h8pq"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "ws",
+    "version": "7.5.12",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-37g9-w4hg-h9qr"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "ws",
+    "version": "8.21.3",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 7.5,
+    "advisories": [
+      "GHSA-37g9-w4hg-h9qr"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "webpack-dev-middleware",
+    "version": "7.4.5",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 7.4,
+    "advisories": [
+      "GHSA-g84c-rxfj-3j2c"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "tar",
+    "version": "7.5.22",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 23,
+    "max_cvss": 7.2,
+    "advisories": [
+      "GHSA-25mm-r35j-6hgm",
+      "GHSA-343g-5v7x-x325",
+      "GHSA-3wwj-8j6r-q339",
+      "GHSA-4pf9-5fpx-xmr6",
+      "GHSA-5qxq-cgm8-6j7r",
+      "GHSA-6wwr-g865-f46r",
+      "GHSA-72fp-85cc-g945",
+      "GHSA-7c32-79xj-j3jp",
+      "GHSA-9239-v992-p74f",
+      "GHSA-98v3-7xjr-fg83",
+      "GHSA-9hmx-4f52-v64x",
+      "GHSA-ffhw-4r4q-5cwv",
+      "GHSA-gvrf-jx37-rjv5",
+      "GHSA-hqgx-p3r3-2cfg",
+      "GHSA-jmj2-9c5q-vw73",
+      "GHSA-mhqm-9wj8-w7r4",
+      "GHSA-mpg7-vg3p-wc3m",
+      "GHSA-p96f-8xj2-g85p",
+      "GHSA-ph3c-p786-j4rp",
+      "GHSA-qv2w-fc3h-pm27",
+      "GHSA-rgjp-p5j7-w36x",
+      "GHSA-wpwg-r92p-fjjh",
+      "GHSA-xm6h-2993-3ch9"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "PyPI",
+    "name": "wheel",
+    "version": "0.45.1",
+    "source": "uv.lock",
+    "advisory_count": 2,
+    "max_cvss": 7.1,
+    "advisories": [
+      "PYSEC-2026-2047",
+      "GHSA-8rrh-rw8j-w5fx"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "minimatch",
+    "version": "10.2.6",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 6.9,
+    "advisories": [
+      "GHSA-c859-jr93-m5j4",
+      "GHSA-g3hv-75wg-m249"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "minimatch",
+    "version": "9.0.9",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 6.9,
+    "advisories": [
+      "GHSA-c859-jr93-m5j4",
+      "GHSA-g3hv-75wg-m249"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "colord",
+    "version": "2.9.3",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 6.9,
+    "advisories": [
+      "GHSA-2wm5-q62r-hmrv"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "mermaid",
+    "version": "11.16.0",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 5,
+    "max_cvss": 6.5,
+    "advisories": [
+      "GHSA-2v8p-3f2j-5mp7",
+      "GHSA-3rrr-jr9j-h3q3",
+      "GHSA-6x64-9x62-f2gx",
+      "GHSA-c4c3-pg64-4m4v",
+      "GHSA-rhh3-jpg6-66xh"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "qs",
+    "version": "6.15.3",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 3,
+    "max_cvss": 6.3,
+    "advisories": [
+      "GHSA-4mjr-xmp4-gh2g",
+      "GHSA-6pq8-jhm2-2vcw",
+      "GHSA-x5fp-wj9c-mxmx"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "glob",
+    "version": "10.5.0",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 2,
+    "max_cvss": 6.3,
+    "advisories": [
+      "GHSA-3g3m-2fjr-6pw4",
+      "GHSA-c6wh-w8c3-cv3g"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "glob",
+    "version": "7.2.3",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 6.3,
+    "advisories": [
+      "GHSA-c6wh-w8c3-cv3g"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "PyPI",
+    "name": "setuptools",
+    "version": "80.9.0",
+    "source": "uv.lock",
+    "advisory_count": 3,
+    "max_cvss": 6.1,
+    "advisories": [
+      "PYSEC-2026-3447",
+      "GHSA-h35f-9h28-mq5c",
+      "GHSA-xmj3-9gf7-h52w"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "RubyGems",
+    "name": "addressable",
+    "version": "2.9.2",
+    "source": "Gemfile.lock",
+    "advisory_count": 14,
+    "max_cvss": 5.9,
+    "advisories": [
+      "GHSA-c7j3-jq7p-v3pr",
+      "GHSA-cwmp-x65r-27fv",
+      "GHSA-fccw-gx6q-mh6c",
+      "GHSA-grhv-8jgq-r74x",
+      "GHSA-h78h-gj97-g737",
+      "GHSA-jrfq-gw62-2f3j",
+      "GHSA-mrrj-5mhw-rcf2",
+      "GHSA-q5vw-6v74-fg2g",
+      "GHSA-qg8x-qm93-fw27",
+      "GHSA-qrq6-rcpx-pmm6",
+      "GHSA-v6hg-69pc-4f3f",
+      "GHSA-x378-rg7m-2c49",
+      "GHSA-xfg6-27c4-wr4r",
+      "GHSA-xj9m-f88p-5j38"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "postcss-selector-parser",
+    "version": "6.1.4",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 5.9,
+    "advisories": [
+      "GHSA-rj75-hqrm-r3gf"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "postcss-selector-parser",
+    "version": "7.1.5",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 5.9,
+    "advisories": [
+      "GHSA-rj75-hqrm-r3gf"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "esbuild",
+    "version": "0.19.12",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 5.3,
+    "advisories": [
+      "GHSA-67mh-4wv8-2f99"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "terser",
+    "version": "5.49.0",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 5.3,
+    "advisories": [
+      "GHSA-6jpm-p5cq-9q44"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "PyPI",
+    "name": "filelock",
+    "version": "4.2.1",
+    "source": "uv.lock",
+    "advisory_count": 30,
+    "max_cvss": 4.7,
+    "advisories": [
+      "GHSA-22wc-j8c9-7gxg",
+      "GHSA-386w-3w6q-9c53",
+      "GHSA-57mc-wxv7-332q",
+      "GHSA-5qxg-3g64-7g62",
+      "GHSA-69rv-9gxw-r2jh",
+      "GHSA-6hxh-7x44-pwfg",
+      "GHSA-6w8w-m5rc-xhvp",
+      "GHSA-7mx6-8qvh-pvc4",
+      "GHSA-8f2v-28m2-26xx",
+      "GHSA-8gxc-gmm5-cjc4",
+      "GHSA-c7vg-7rqj-fjhq",
+      "GHSA-cx2x-xp53-fq3w",
+      "GHSA-f37p-fqrx-f498",
+      "GHSA-f65c-c2qh-wf3m",
+      "GHSA-fff3-xpx8-wvvv",
+      "GHSA-fmp2-7mgr-gp5h",
+      "GHSA-gqj6-5294-r46r",
+      "GHSA-gvhc-qmqx-22pq",
+      "GHSA-h4mc-mqxc-5vrm",
+      "GHSA-hjx8-83j4-9x3q",
+      "GHSA-j77v-qg7h-37qr",
+      "GHSA-jcf5-mpj4-xfg8",
+      "GHSA-jcqr-c9r9-vgjh",
+      "GHSA-jw9g-h6rh-jp8v",
+      "GHSA-q5j8-xrw5-8mhf",
+      "GHSA-qg3h-xpfc-449f",
+      "GHSA-qhq2-c99f-cqjv",
+      "GHSA-v72p-9mx4-gh3c",
+      "GHSA-vggp-mrgc-7g8j",
+      "GHSA-x3f4-g3q6-f985"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "minimatch",
+    "version": "11.0.9",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 3.7,
+    "advisories": [
+      "GHSA-3924-r96c-gp9w"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "katex",
+    "version": "0.16.47",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": 2.1,
+    "advisories": [
+      "GHSA-238p-pmpm-9mq7"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "crates.io",
+    "name": "serde_json",
+    "version": "1.0.151",
+    "source": "Cargo.lock",
+    "advisory_count": 2,
+    "max_cvss": null,
+    "advisories": [
+      "RUSTSEC-2026-0649",
+      "RUSTSEC-2026-0650"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "crates.io",
+    "name": "chrono",
+    "version": "0.4.45",
+    "source": "Cargo.lock",
+    "advisory_count": 1,
+    "max_cvss": null,
+    "advisories": [
+      "RUSTSEC-2026-0543"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "crates.io",
+    "name": "paste",
+    "version": "1.0.15",
+    "source": "Cargo.lock",
+    "advisory_count": 1,
+    "max_cvss": null,
+    "advisories": [
+      "RUSTSEC-2024-0436"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "crates.io",
+    "name": "rustix",
+    "version": "1.1.4",
+    "source": "Cargo.lock",
+    "advisory_count": 1,
+    "max_cvss": null,
+    "advisories": [
+      "RUSTSEC-2026-0486"
+    ],
+    "dependency_groups": []
+  },
+  {
+    "ecosystem": "npm",
+    "name": "cookie",
+    "version": "0.6.0",
+    "source": "pnpm-lock.yaml",
+    "advisory_count": 1,
+    "max_cvss": null,
+    "advisories": [
+      "GHSA-pxg6-pf52-xh8x"
+    ],
+    "dependency_groups": []
+  }
+]
