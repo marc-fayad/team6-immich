@@ -1,0 +1,75 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 648 files tracked by git with 292 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       2     648          Community     292                                                                
+  ts               87     608                                                                                           
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 4 (4 blocking)
+ • Rules run: 89
+ • Targets scanned: 648
+ • Parsed lines: ~100.0%
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 89 rules on 648 files: 4 findings.
+                   
+                   
+┌─────────────────┐
+│ 4 Code Findings │
+└─────────────────┘
+                                            
+    server/src/emails/album-invite.email.tsx
+    ❯❱ typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
+          ❰❰ Blocking ❱❱
+          Detection of dangerouslySetInnerHTML from non-constant definition. This can inadvertently expose  
+          users to cross-site scripting (XSS) attacks if this comes from user-provided input. If you have to
+          use dangerouslySetInnerHTML, consider using a sanitization library such as DOMPurify to sanitize  
+          your HTML.                                                                                        
+          Details: https://sg.run/rAx6                                                                      
+                                                                                                            
+           45┆ <div dangerouslySetInnerHTML={{ __html: emailContent }}></div>
+                                            
+    server/src/emails/album-update.email.tsx
+    ❯❱ typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
+          ❰❰ Blocking ❱❱
+          Detection of dangerouslySetInnerHTML from non-constant definition. This can inadvertently expose  
+          users to cross-site scripting (XSS) attacks if this comes from user-provided input. If you have to
+          use dangerouslySetInnerHTML, consider using a sanitization library such as DOMPurify to sanitize  
+          your HTML.                                                                                        
+          Details: https://sg.run/rAx6                                                                      
+                                                                                                            
+           48┆ <div dangerouslySetInnerHTML={{ __html: emailContent }}></div>
+                                       
+    server/src/emails/welcome.email.tsx
+    ❯❱ typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
+          ❰❰ Blocking ❱❱
+          Detection of dangerouslySetInnerHTML from non-constant definition. This can inadvertently expose  
+          users to cross-site scripting (XSS) attacks if this comes from user-provided input. If you have to
+          use dangerouslySetInnerHTML, consider using a sanitization library such as DOMPurify to sanitize  
+          your HTML.                                                                                        
+          Details: https://sg.run/rAx6                                                                      
+                                                                                                            
+           48┆ <div dangerouslySetInnerHTML={{ __html: emailContent }}></div>
+                                                           
+    server/src/maintenance/maintenance-health.repository.ts
+   ❯❯❱ typescript.react.security.react-insecure-request.react-insecure-request
+          ❰❰ Blocking ❱❱
+          Unencrypted request over HTTP detected.
+          Details: https://sg.run/1n0b           
+                                                 
+           48┆ const response = await                                                     
+               fetch(`http://${HEALTH_CHECK_HOST}:${HEALTH_CHECK_PORT}/api/server/ping`, {
+           49┆   signal: AbortSignal.timeout(PING_INTERVAL * 5),
+           50┆ }).catch(() => null);
+

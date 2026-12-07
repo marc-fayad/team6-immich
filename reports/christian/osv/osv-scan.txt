@@ -1,0 +1,11 @@
+Scanning dir .
+Starting filesystem walk for root: /
+Scanned /home/ctheisen/software-assurance/immich/mobile/pubspec.lock file and found 258 packages
+Scanned /home/ctheisen/software-assurance/immich/mobile/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved file and found 18 packages
+Scanned /home/ctheisen/software-assurance/immich/mobile/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved file and found 18 packages
+Scanned /home/ctheisen/software-assurance/immich/mobile/packages/ui/pubspec.lock file and found 24 packages
+Scanned /home/ctheisen/software-assurance/immich/mobile/android/Gemfile.lock file and found 107 packages
+Scanned /home/ctheisen/software-assurance/immich/machine-learning/uv.lock file and found 126 packages
+Scanned /home/ctheisen/software-assurance/immich/pnpm-lock.yaml file and found 2720 packages
+Scanned /home/ctheisen/software-assurance/immich/native/Cargo.lock file and found 214 packages
+End status: 705 dirs visited, 4520 inodes visited, 8 Extract calls, 175.420655ms elapsed, 175.420746ms wall time

@@ -1,0 +1,106 @@
+[
+  {
+    "FindingID": "SECRET-01",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "e2e/src/specs/server/api/server.e2e-spec.ts",
+    "StartLine": 8,
+    "EndLine": 8
+  },
+  {
+    "FindingID": "SECRET-02",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "machine-learning/ann/export/env.yaml",
+    "StartLine": 14,
+    "EndLine": 14
+  },
+  {
+    "FindingID": "SECRET-03",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "machine-learning/ann/export/env.yaml",
+    "StartLine": 180,
+    "EndLine": 180
+  },
+  {
+    "FindingID": "SECRET-04",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "mobile/test/domain/services/log_service_test.dart",
+    "StartLine": 210,
+    "EndLine": 210
+  },
+  {
+    "FindingID": "SECRET-05",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "mobile/test/domain/services/log_service_test.dart",
+    "StartLine": 221,
+    "EndLine": 221
+  },
+  {
+    "FindingID": "SECRET-06",
+    "RuleID": "private-key",
+    "Description": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.",
+    "File": "packages/e2e-auth-server/test-keys.ts",
+    "StartLine": 1,
+    "EndLine": 28
+  },
+  {
+    "FindingID": "SECRET-07",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "server/test/medium/specs/services/user.service.spec.ts",
+    "StartLine": 21,
+    "EndLine": 21
+  },
+  {
+    "FindingID": "SECRET-08",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "server/src/services/passkey.service.spec.ts",
+    "StartLine": 332,
+    "EndLine": 332
+  },
+  {
+    "FindingID": "SECRET-09",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "server/src/services/passkey.service.spec.ts",
+    "StartLine": 333,
+    "EndLine": 333
+  },
+  {
+    "FindingID": "SECRET-10",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "server/src/services/passkey.service.spec.ts",
+    "StartLine": 576,
+    "EndLine": 576
+  },
+  {
+    "FindingID": "SECRET-11",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "server/src/services/auth.service.spec.ts",
+    "StartLine": 80,
+    "EndLine": 80
+  },
+  {
+    "FindingID": "SECRET-12",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "server/src/services/auth.service.spec.ts",
+    "StartLine": 1877,
+    "EndLine": 1877
+  },
+  {
+    "FindingID": "SECRET-13",
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "File": "web/src/routes/link/+page.ts",
+    "StartLine": 39,
+    "EndLine": 39
+  }
+]
