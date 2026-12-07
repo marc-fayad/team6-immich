@@ -268,6 +268,8 @@ The findings are assessed in the context of the hypothetical professional photog
 |OAuth-F06 |External role and privilege mapping|CWE-269|getRoleClaim()|Low | High |Medium |Configuration-dependent|
 |OAuth-F07|Redirect URI validation|CWE-601|resolveRedirectUri()|Medium|Medium |Medium|Pending verification|
 |OAuth-F08|Session expiration and replay prevention |CWE-613 |Authentication session lifecycle |Medium|High|High|Pending verification  |
+|ASSET-01|Locked asset access through shared albums| CWE-863, CWE-862|[Single vs. bulk update](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/services/asset.service.ts#L188-L193), [album access check](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/repositories/access.repository.ts#L148-L184)|Low if clients only use the bulk endpoint, Medium if the single-asset endpoint is used|High|Medium, High if clients use the single-asset endpoint|Inconsistency confirmed in source, not dynamically tested|
+|ASSET-02|Visibility Filtering by deny-list on owner path|CWE-269|[checkOwnerAccess](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/repositories/access.repository.ts#L189-L202)|Low|Low|Low|Confirmed in source|
 
 <img width="726" height="682" alt="image" src="https://github.com/user-attachments/assets/eb91d606-25a1-4c08-8a10-b5ace0ce7ec7" />
 
@@ -331,7 +333,7 @@ Each member: What did you learn from the assignment? What did you find most usef
 Pending.
 
 #### Matthew
-Pending.
+For this deliverable I was tasked with reviewing the code related to asset upload and private access. Immich's documentation was key in helping me navigate the source code during this assignment, and I found that Immich's authorization logic is centralized pretty well, with every asset endpoint routed through the same access check. The biggest weakness I found during my code review was an inconsistency between two endpoints, the bulk endpoint and the single-asset endpoint, that are meant to do the same thing when removing assets from albums when it becomes locked. This simple logic inconsistency would be very easy to miss in testing but creates a very impactful risk that could affect a client's privacy, which goes to show the importance of very thorough testing.
 
 #### Dillon
 Pending.
