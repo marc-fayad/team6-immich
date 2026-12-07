@@ -19,8 +19,8 @@ Our team will use a combination of **scenario/weakness-based review** and a **CW
 |---|---|---|---|
 | Christian | Authentication and login | To identify | Authentication misuse case |
 | Matthew | Asset upload and private access | To identify | Asset access misuse case |
-| Dillon | Shared albums and public links | To identify | Sharing misuse case |
-| Marc | Administrative access and user management | To identify | Administrative misuse case |
+| Dillon | Shared albums and public links | [Reviewed code paths in Section 3.3](#33-shared-albums-and-public-links--dillon) | [Shared album and public link misuse cases](USE_MISUSE_CASE_ANALYSIS.md) |
+| Marc | Administrative access and user management | [Reviewed code paths in Section 3.4](#34-administrative-access-and-user-management--marc) | [Administrative Access and User Management misuse cases](USE_MISUSE_CASE_ANALYSIS.md#24-administrative-access-and-user-management) |
 | Adu | OAuth/OIDC and external authentication | To identify | External authentication misuse case |
 
 Record the Immich repository version/commit reviewed: **TBD**.
@@ -149,15 +149,135 @@ No weakness identified.
 
 SR-ASSET-03 is implemented as intended, no weakness identified. 
 
+
 #### 3.3 Shared Albums and Public Links — Dillon
 
-**Reviewed code paths:** TBD  
-**Findings/evidence:** Pending review.
+**Reviewed code paths:**
+
+| Code path | Security-sensitive functionality |
+|---|---|
+| [`shared-link.controller.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/shared-link.controller.ts#L58-L181) | Authentication and permission requirements for creating, retrieving, updating, and deleting shared links and managing shared assets. |
+| [`shared-link.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L23-L277) | Shared link password validation, random key generation, ownership checks, and asset-sharing permissions. |
+| [`shared-link.repository.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/repositories/shared-link.repository.ts#L72-L227) | Database queries for retrieving, creating, updating, and deleting shared links, including user ownership filtering. |
+| [`shared-link.table.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/schema/tables/shared-link.table.ts#L14-L54) | Database storage of shared link keys, passwords, expiration dates, and upload and download permissions. |
+| [`auth.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/auth.service.ts#L259-L305) and [`shared link validation`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/auth.service.ts#L560-L587) | Shared link authentication, expiration validation, and restrictions on access to non-shared routes. |
+| [`album.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/album.service.ts#L79-L384) | Permission checks for viewing, modifying, deleting, and sharing albums and their associated assets. |
+| [`access.repository.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/repositories/access.repository.ts#L123-L140) and [`asset access checks`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/repositories/access.repository.ts#L233-L264) | Database-level checks for determining whether requested albums and assets belong to an authorized shared link. |
+
+**Findings/evidence:**
+
+**Reviewer** — Dillon Haliburton  
+**Reviewed commit** — [`a703878dd77033f004c065951ab13622e35190bf`](https://github.com/immich-app/immich/commit/a703878dd77033f004c065951ab13622e35190bf)  
+**Review method** — Manual source review of shared link controllers, authentication services, database repositories, and album and asset authorization checks. Automated static analysis was also performed using Semgrep to identify potential security weaknesses in the server source code.  
+**Related prior work** — The shared album and public link misuse cases in the [Use and Misuse Case Analysis](USE_MISUSE_CASE_ANALYSIS.md) address unauthorized access through shared links, brute-force attempts against shared links, and privilege escalation. The findings below also relate to the access control, confidentiality, and integrity concerns identified in the [Assurance Case Report](ASSURANCE_CASE_REPORT.md) and [Threat Modeling Report](THREAT_MODELING_REPORT.md).
+
+1. **SHARE-01 — Shared link authorization and ownership checks (CWE-862, CWE-863, CWE-639 review targets).** The shared link controller requires operation-specific permissions for retrieving, creating, updating, and deleting shared links. The shared link service verifies ownership by passing the authenticated user's ID and shared link ID to `findOrFail()`. The repository then filters the database query using both identifiers. Album and individual asset sharing also require the appropriate `AlbumShare` or `AssetShare` permission before a shared link can be created. [Controller](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/shared-link.controller.ts#L102-L149) · [Service](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L67-L107) · [Repository](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/repositories/shared-link.repository.ts#L73-L94)
+
+   **Impact:** These controls help prevent unauthorized studio employees from modifying or deleting another employee's shared links or sharing client assets without the appropriate permissions.
+
+   **Recommendation:** Maintain regression tests that verify unauthorized users cannot retrieve, modify, or delete shared links belonging to another user. Consider enforcing ownership conditions directly within repository update and deletion queries as an additional layer of protection.
+
+   **Status:** Authorization and ownership controls observed in source. No ownership bypass was confirmed in the reviewed paths.
+
+2. **SHARE-02 — Shared link key generation and expiration (CWE-330, CWE-613 review targets).** The shared link service generates a 50-byte random key when creating a new shared link. The database schema requires the key to be unique. The authentication service validates shared link keys and slugs against stored database records and rejects links that do not have an associated user or have passed their expiration date. However, expiration dates are optional, allowing shared links to remain valid indefinitely when an expiration date is not configured. [Key generation](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L93-L107) · [Database schema](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/schema/tables/shared-link.table.ts#L25-L35) · [Expiration validation](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/auth.service.ts#L560-L587)
+
+   **Impact:** Randomly generated keys reduce the likelihood of successful shared link guessing. However, a previously distributed link without an expiration date could continue providing access to client photographs if it is not manually revoked.
+
+   **Recommendation:** Configure expiration dates for client-facing shared links and revoke links when they are no longer needed. Consider implementing a configurable default expiration period for newly created links.
+
+   **Status:** Random key generation and expiration validation verified in source. Non-expiring links represent a residual configuration risk rather than a confirmed vulnerability.
+
+3. **SHARE-03 — Shared link password storage (CWE-256 candidate).** The shared link database schema defines the password as a nullable character-varying column. During shared link creation and updates, the service passes `dto.password` directly to the repository. During login, the supplied password is compared directly against the retrieved password using `password !== dto.password`. Although SHA-256 is used to generate a shared link authentication token, the reviewed code does not show password hashing before database storage. [Password schema](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/schema/tables/shared-link.table.ts#L49-L50) · [Password validation](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L30-L50) · [Password storage](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L93-L107) · [Token generation](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L274-L276)
+
+   **Impact:** If an attacker gains access to the PostgreSQL database or an insufficiently protected database backup, shared link passwords may be exposed. This could compromise password-protected client albums and create additional risks if passwords are reused.
+
+   **Recommendation:** Store shared link passwords using a salted password-hashing algorithm such as Argon2id or bcrypt. Update the password verification and authentication token generation processes accordingly. Protect database backups and restrict direct database access.
+
+   **Status:** Direct password storage and comparison observed in the reviewed application code. Classified as a potential security weakness. Database contents and deployment-level encryption were not independently verified.
+
+4. **SHARE-04 — Password enforcement across shared asset endpoints (CWE-862, CWE-863 review targets).** The shared link login service rejects incorrect passwords, and the `getMine()` method requires a valid authentication token when a shared link is password protected. The authentication service also restricts shared link credentials to routes explicitly supporting shared link access. However, the reviewed shared link key and slug validation methods do not themselves validate the shared link password token. The reviewed asset authorization queries verify whether an asset belongs to the shared link, but password enforcement across every asset retrieval and download endpoint was not established during the manual review. [Password enforcement](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L30-L65) · [Authentication service](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/auth.service.ts#L560-L587) · [Asset authorization](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/repositories/access.repository.ts#L233-L264)
+
+   **Impact:** If password verification is not consistently enforced across all shared asset endpoints, unauthorized individuals possessing a shared link could potentially access password-protected client media.
+
+   **Recommendation:** Verify that all shared asset viewing and downloading endpoints enforce password authentication when required. Add regression tests covering requests with missing, invalid, and valid shared link authentication tokens.
+
+   **Status:** Potential authorization concern identified through manual source review. An exploitable password bypass was not confirmed through runtime testing.
+
+5. **SHARE-05 — Custom email template HTML injection (CWE-79 candidate).** Semgrep identified the use of `dangerouslySetInnerHTML` in the album invitation and album update email templates. Manual review showed that both templates use `replaceTemplateTags()` to substitute values into custom email templates. The utility escapes substituted variable values by default, reducing the risk of HTML injection through album names, recipient names, and other template variables. However, the custom template itself is rendered as HTML, and the reviewed code does not establish whether the complete template is sanitized or whether all template modification paths are appropriately restricted. [Album invitation](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/emails/album-invite.email.tsx#L25-L49) · [Album update](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/emails/album-update.email.tsx#L23-L52) · [Template escaping](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/utils/replace-template-tags.ts#L1-L15)
+
+   **Impact:** If an unauthorized user can modify a custom email template, malicious HTML could potentially be included in album-sharing notifications sent to studio employees or clients.
+
+   **Recommendation:** Restrict custom email template modification to authorized administrators, validate or sanitize custom HTML where appropriate, and maintain regression tests for HTML escaping.
+
+   **Status:** Static analysis finding manually reviewed. Variable escaping was verified in source, but an exploitable HTML injection or cross-site scripting vulnerability was not confirmed.
+
+**Automated static analysis results:**
+
+Semgrep version 1.188.0 was used with the TypeScript and security-audit rule configurations to scan the Immich server source code.
+
+| Scan metric | Result |
+|---|---|
+| Files scanned | 648 |
+| Rules executed | 89 |
+| Parsed lines | Approximately 100% |
+| Total findings | 4 |
+| Warning-level findings | 3 |
+| Error-level findings | 1 |
+
+| File | Line | CWE | Severity | Finding |
+|---|---:|---|---|---|
+| `server/src/emails/album-invite.email.tsx` | 45 | CWE-79 | Warning | Potential HTML injection through `dangerouslySetInnerHTML`. |
+| `server/src/emails/album-update.email.tsx` | 48 | CWE-79 | Warning | Potential HTML injection through `dangerouslySetInnerHTML`. |
+| `server/src/emails/welcome.email.tsx` | 48 | CWE-79 | Warning | Potential HTML injection through `dangerouslySetInnerHTML`. |
+| `server/src/maintenance/maintenance-health.repository.ts` | 48 | CWE-319 | Error | Potential unencrypted HTTP communication. |
+
+The album invitation and album update findings were manually reviewed because they directly relate to shared album functionality. The welcome email and maintenance health findings were outside the primary review scope and were not independently validated.
+
+The automated scan results are available in [`immich-semgrep-results.json`](reports/immich-semgrep-results.json).
+
+The automated scan findings represent potential security weaknesses rather than confirmed vulnerabilities. Manual source review was necessary to identify existing security controls and determine the relevance of the reported findings.
 
 #### 3.4 Administrative Access and User Management — Marc
 
-**Reviewed code paths:** TBD  
-**Findings/evidence:** Pending review.
+**Reviewed code paths:**
+
+| Code path | Security-sensitive functionality |
+|---|---|
+| [`user-admin.controller.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/user-admin.controller.ts#L26-L98) | Administrator-only account creation, updates, and deletion. |
+| [`auth.guard.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/middleware/auth.guard.ts#L99-L122) and [`auth.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/auth.service.ts#L259-L282) | Enforcement of administrator status and API key permissions. |
+| [`user-admin.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user-admin.service.ts#L65-L131) and [`user.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user.service.ts#L265-L315) | Administrative account and role updates, deletion safeguards, and background removal of user files and records. |
+| [`auth.controller.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/auth.controller.ts#L90-L99) and [`base.service.ts`](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/base.service.ts#L337-L346) | First-admin registration and setup eligibility. |
+
+**Findings/evidence:**
+
+**Reviewer** — Marc Fayad  
+**Reviewed commit** — [`a703878dd77033f004c065951ab13622e35190bf`](https://github.com/immich-app/immich/commit/a703878dd77033f004c065951ab13622e35190bf)  
+**Review method** — Manual source review of administrative routes, authorization checks, and account-management services.  
+**Related prior work** — The [Administrative Access and User Management misuse cases](USE_MISUSE_CASE_ANALYSIS.md#24-administrative-access-and-user-management) cover unauthorized staff attempting administrative actions and misuse of a compromised administrator account. ADMIN-01 addresses requirements SR-ADMIN-01 through SR-ADMIN-04 and supports [Assurance Claim 1, Authentication and Account Access](ASSURANCE_CASE_REPORT.md#claim-1-authentication-and-account-access). The observed server-side authorization checks also address the application authorization concern in the Elevation of Privilege row of [threat-model Section 5.2](THREAT_MODELING_REPORT.md#52-ai-identified-stride-threats).
+
+1. **ADMIN-01 — Administrative authorization and role changes (CWE-862, CWE-863, CWE-266 review targets).** The account creation, update, and deletion routes require administrator status and declare operation-specific permissions. The guard passes these requirements to `AuthService.authenticate()`, which rejects standard users on admin routes and checks permission scope when an API key is used. The update service also rejects attempts by an administrator to change their own admin status. For routine staff account creation, the administrator-only route delegates to `UserAdminService.create()`. The service requires a password when OAuth is disabled and then calls the shared `createUser()` method. This traces account provisioning from the protected endpoint to the account creation logic. [Controller](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/controllers/user-admin.controller.ts#L37-L47) · [Creation service](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user-admin.service.ts#L38-L57)
+   
+   **Impact:** These controls protect studio staff accounts from unauthorized administration.
+
+   **Recommendation:** Verify regression coverage for denied staff requests and API keys without the required permission.
+
+   **Status:** Controls observed in source. No authorization bypass was identified in the reviewed paths.
+
+3. **ADMIN-02 — First-admin registration during setup (CWE-266 candidate).** The signup route allows unauthenticated registration only while setup is enabled and no administrator exists. If the studio makes Immich remotely reachable before completing onboarding, an unintended registrant could receive administrator privileges.
+   
+   **Impact:** An unintended administrator could control staff account provisioning.
+
+   **Recommendation:** Complete initial setup on a trusted network before enabling remote access.
+
+   **Status:** Setup behavior verified in source. Studio deployment exposure was not verified.
+
+5. **ADMIN-03 — Account deletion through a compromised administrator account (CWE-269 review target).** The service prevents administrators from deleting their own accounts, but an authorized administrator can request immediate deletion of another user. The background worker removes the target user’s files and records.
+   
+   **Impact:** A compromised administrator could remove client media and disrupt delivery.
+
+   **Recommendation:** Use dedicated administrator accounts and maintain independent backups with a tested recovery process.
+
+   **Status:** Authorized behavior verified in source. This is a residual risk under the compromised-admin misuse case.
 
 #### 3.5 OAuth/OIDC and External Authentication — Adu
 
@@ -232,7 +352,8 @@ Suggestion: Limit which external role(s) are used to determine elevated local pe
 | npm Audit version pending execution| Server-side npm dependencies and lockfile | evidence/npm-audit.json | Pending execution|
 | Gitleaks version pending execution |Source repository and Git history for exposed credentials | evidence/gitleaks-report.json| Pending execution |
 | Manual security review - November 26, 2026| Authentication service, OAuth repository and relevant upstream advisory | https://github.com/immich-app/immich/security/advisories/GHSA-7j23-rprg-3g5q)| Preliminary findings documented |
-
+| Semgrep Community Edition 1.188.0 | Seven Immich TypeScript files covering admin routes, authentication, setup, and user management. Scanned December 6, 2026, at commit `a703878` using `p/typescript`. | [Semgrep JSON output](reports/semgrep-admin.json) | 74 rules ran. Zero findings and zero scan errors. |
+| Semgrep Community Edition 1.188.0 | Immich server source code (`server/src`) at commit `a703878`, using `p/typescript` and `p/security-audit`. | [Semgrep JSON output](reports/immich-semgrep-results.json) | 648 files scanned, 89 rules executed, and 4 findings reported. Two album-related CWE-79 findings were manually reviewed. The remaining two findings were outside the review scope. No exploitable vulnerability was confirmed. |
 
 **Limitations and false positives:** TBD.
 
@@ -249,6 +370,8 @@ Whilst dependency tools can highlight compromised packages, they cannot determin
 An application’s authentication process and user association functionality can also have business logic flaws which cannot be identified by standard automated tools.
 
 Further, application specific settings such as identity provider, TLS and reverse proxy controls cannot be fully analyzed from source code.
+
+The Semgrep scan identified potential HTML injection in the album invitation and album update email templates. Manual review revealed that substituted template variables are escaped by default, reducing the likelihood of HTML injection. However, complete custom template sanitization was not verified. The scan was also limited to Community Edition rules, with 242 Pro rules unavailable. Automated scanning did not establish whether authorization and password protection were consistently enforced across all shared asset endpoints, demonstrating the importance of supplementing automated tools with manual source code review.
 
 ## Part 2: Key Findings and Contributions
 
@@ -268,8 +391,14 @@ The findings are assessed in the context of the hypothetical professional photog
 |OAuth-F06 |External role and privilege mapping|CWE-269|getRoleClaim()|Low | High |Medium |Configuration-dependent|
 |OAuth-F07|Redirect URI validation|CWE-601|resolveRedirectUri()|Medium|Medium |Medium|Pending verification|
 |OAuth-F08|Session expiration and replay prevention |CWE-613 |Authentication session lifecycle |Medium|High|High|Pending verification  |
-|ASSET-01|Locked asset access through shared albums| CWE-863, CWE-862|[Single vs. bulk update](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/services/asset.service.ts#L188-L193), [album access check](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/repositories/access.repository.ts#L148-L184)|Low if clients only use the bulk endpoint, Medium if the single-asset endpoint is used|High|Medium, High if clients use the single-asset endpoint|Inconsistency confirmed in source, not dynamically tested|
-|ASSET-02|Visibility Filtering by deny-list on owner path|CWE-269|[checkOwnerAccess](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/repositories/access.repository.ts#L189-L202)|Low|Low|Low|Confirmed in source|
+| ADMIN-02 | First administrator registration | CWE-266 (candidate) | [Setup eligibility check](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/base.service.ts#L337-L346) | Low if setup is private. Higher if the instance is reachable before onboarding. | High | High if exposed during setup | Setup behavior verified in source. Studio exposure remains unverified. |
+| ADMIN-03 | Account deletion through a compromised administrator account | CWE-269 (review target) | [Account deletion service](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/user-admin.service.ts#L109-L131) | Low, assuming administrator access is tightly controlled | High | Medium under that assumption | Authorized deletion behavior verified in source. Residual risk depends on administrator account security and tested backups. |
+| SHARE-02 | Shared link expiration | CWE-613 (review target) | [Expiration validation](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/auth.service.ts#L560-L587) | Medium | High | High | Optional expiration verified in source. Configuration-dependent risk. |
+| SHARE-03 | Shared link password storage | CWE-256 (candidate) | [Password storage](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L93-L107) | Low | High | Medium | Direct password storage observed in source. Database contents not independently verified. |
+| SHARE-04 | Password enforcement across shared asset endpoints | CWE-862, CWE-863 (review targets) | [Shared link password validation](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L30-L65) | Unknown | High | Potentially High | Password enforcement across all asset endpoints requires further verification. |
+| SHARE-05 | Custom email template HTML injection | CWE-79 (candidate) | [Semgrep results](reports/immich-semgrep-results.json) | Low | Medium | Low | Variable escaping verified in source. Exploitability not confirmed. |
+| ASSET-01 | Locked asset access through shared albums| CWE-863, CWE-862 | [Single vs. bulk update](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/services/asset.service.ts#L188-L193), [album access check](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/repositories/access.repository.ts#L148-L184) |Low if clients only use the bulk endpoint, Medium if the single-asset endpoint is used | High | Medium, High if clients use the single-asset endpoint | Inconsistency confirmed in source, not dynamically tested |
+| ASSET-02 | Visibility Filtering by deny-list on owner path |CWE-269 | [checkOwnerAccess](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/repositories/access.repository.ts#L189-L202)| Low | Low | Low | Confirmed in source |
 
 <img width="726" height="682" alt="image" src="https://github.com/user-attachments/assets/eb91d606-25a1-4c08-8a10-b5ace0ce7ec7" />
 
@@ -277,6 +406,8 @@ The findings are assessed in the context of the hypothetical professional photog
 **Risk assessment rationale:** TBD. 
 
 OAuth/OIDC is integral to security. Successful authenticating to an external system provides the basis to then authorize media. Within the photography studio, issues can include unauthorized access to confidential information, impersonation and unauthorized editing or erasure of data. This may also affect business functioning and lead to harm to reputation. High risk issues can allow someone to take over an account, circumvent authentication, and/or gain unauthorized access to information. Medium risk issues often rely on further factors such as poor system set up and/or access to application log files. The probability levels are based on Immich being externally available and with OAuth functionality activated. In reality, probability will be influenced by the Immich version, identity provider set up and current security measures in place.
+
+Shared album and public link security is important to the photography studio because employees use these features to distribute confidential client photographs. Shared links without expiration dates could remain accessible after a client's project has been completed. The potential storage of unencrypted shared link passwords also creates a risk if the database or its backups are compromised. Inconsistent password enforcement could have a high impact on client confidentiality, although this behavior requires further verification. The email template findings were assessed as lower risk because existing HTML escaping controls were identified during manual review. These risk ratings are preliminary and depend on the studio's configuration, access controls, and deployment practices.
 
 **Distinction between potential threats and confirmed vulnerabilities:** TBD.
 
@@ -305,6 +436,10 @@ Drawing from the scenario analysis, CWE list and previous threat modelling work,
 |UC-06|Code enhancement|Reduce logging of highly confidential OAuth profile information.|Lowers risk of information leakage|Proposed|
 |UC-07|Documentation|Create documentation to securely map external roles and allocate administrative permissions.|Lowers risk of privilege escalation|Proposed|
 |UC-08|Design documentation|Create a security orientated data flow for the OAuth/ OIDC implementation, including trust zones|Enhances both maintainability and security.|Proposed|
+|UC-09|Documentation|Expand Immich’s [post-install guide](https://docs.immich.app/install/post-install/) with a first-run checklist. Instruct administrators to complete first-admin registration on a trusted network before enabling remote access.|Reduces the risk identified in ADMIN-02 by limiting who can reach the instance while first-admin registration is available.|Proposed|
+| UC-10 | Documentation | Expand shared link security documentation to recommend expiration dates, password protection, and restrictions on downloading confidential client media. | Reduces the risk of unintended long-term access and exposure of confidential photographs. | Proposed |
+| UC-11 | Code enhancement | Investigate replacing direct shared link password storage with salted password hashing and updating the associated password verification and token generation processes. | Reduces the risk of shared link password exposure if the database or its backups are compromised. | Proposed |
+| UC-12 | Security testing | Develop regression tests to verify password enforcement, expiration, revocation, and authorization across shared album and asset endpoints. | Improves confidence that unauthorized individuals cannot access protected client media. | Proposed |
 
 **Upstream issue/PR/discussion links (if any):** TBD.
 
@@ -321,9 +456,15 @@ Drawing from the scenario analysis, CWE list and previous threat modelling work,
 
 ### 7. Team Collaboration and GitHub Task Tracking
 
-**Team repository:** [Insert Team 6 GitHub repository URL]  
-**Project board:** TBD  
-**Assigned issues and pull requests:** TBD
+**Team repository** — [Team 6 Immich repository](https://github.com/marc-fayad/team6-immich)
+
+**Project board** — [Immich Project Board](https://github.com/users/marc-fayad/projects/1)
+
+**Assigned issues and pull requests:** 
+
+- **Marc Fayad** — [Issue #35: Administrative Access and User Management](https://github.com/marc-fayad/team6-immich/issues/35) · [Merged PR #40: Administrative access analysis](https://github.com/marc-fayad/team6-immich/pull/40). The review covers administrative authorization and user management, with Semgrep results, risk findings, and a proposed upstream documentation improvement.
+
+- **Dillon Haliburton** — Shared Albums and Public Links security code review. The review covers shared link authorization, ownership checks, password storage, expiration, and asset access controls. Contributions include manual source code analysis, [Semgrep scan results](reports/immich-semgrep-results.json), risk assessments, and proposed upstream security improvements.
 
 ### 8. Individual Reflections
 
@@ -336,10 +477,10 @@ Pending.
 For this deliverable I was tasked with reviewing the code related to asset upload and private access. Immich's documentation was key in helping me navigate the source code during this assignment, and I found that Immich's authorization logic is centralized pretty well, with every asset endpoint routed through the same access check. The biggest weakness I found during my code review was an inconsistency between two endpoints, the bulk endpoint and the single-asset endpoint, that are meant to do the same thing when removing assets from albums when it becomes locked. This simple logic inconsistency would be very easy to miss in testing but creates a very impactful risk that could affect a client's privacy, which goes to show the importance of very thorough testing.
 
 #### Dillon
-Pending.
+This assignment helped me understand how to take the threats we identified in our previous assignments and look for them in the actual source code. Reviewing Immich's shared album and public link functionality gave me a better understanding of how authorization and access controls are implemented. I found using Semgrep alongside manual code review to be the most useful part of the assignment. It showed me that automated tools can help identify potential weaknesses, but understanding the code itself is important when determining whether something is actually a vulnerability.
 
 #### Marc
-Pending.
+In this part of the project, I learned how to review code from start to finish. I was able to trace an administrative request from the API endpoint through authorization checks into the service that changes the account. To do so, I compared our misuse cases, learning how those tied in. Immich checks administrator status to prevent regular staff from managing users, but someone who gets into an admin account can still misuse the permissions it has. The automated scan, semgrep, that I did had zero findings, while the manual review helped me identify risks related to first-time setups and account deletion.
 
 #### Adu
 I learnt how to utilize software security engineering techniques. I undertook a code analysis of both Immich and external code relating to its OAuth/OIDC and authentication features in order to detect possible security issues. I learnt how to use scenario analysis and CWE lists to analyze code and recognize and assess potential security issues. I further learnt how to relate these to previously produced threat models and misuse cases. My knowledge of authentication was also expanded. This included areas such as OAuth state checks, PKCE, authentication, user account association and session handling. Furthermore, I learnt how to distinguish between a potential and an actual security issue. I recognized that whilst recognizing questionable code is an essential step, this should then be substantiated and verified. What was most beneficial?I found the code analysis to be particularly beneficial as it enabled me to practically utilize my knowledge of software security. Relating threat models and misuse cases to sections of code enabled me to recognize how a malicious actor may take advantage of a software’s authentication features. In addition, I found it beneficial to learn about automated security analysis tools (such as Semgrep, CodeQL and Gitleaks). These can be used alongside manual code analysis and are effective at assisting in the detection of security issues.Overall, I found it most beneficial to learn how to methodically address software security. This includes threat modelling, code analysis, risk assessment and suggesting enhancements. Consequently, my knowledge of secure software development was enhanced and I further recognized the significance of embedding security within software engineering processes.
