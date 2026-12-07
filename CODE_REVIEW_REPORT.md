@@ -77,8 +77,77 @@ For each reviewer, document **finding ID; reviewer; related misuse case, assuran
 
 #### 3.2 Asset Upload and Private Access — Matthew
 
-**Reviewed code paths:** TBD  
-**Findings/evidence:** Pending review.
+**Reviewed Commit:** `c78f569ed4061b97a3aadacb851fc0e39b3788cf`  
+https://github.com/immich-app/immich/commit/c78f569ed4061b97a3aadacb851fc0e39b3788cf
+
+**Reviewed code paths:**
+
+| File | Component | Role (with line location) |
+| --- | --- | --- |
+| `server/src/utils/access.ts` | Authorization Helpers | requireAccess (48), checkOtherAccess (154), requireElevatedPermission (438) |
+| `server/src/repositories/access.repository.ts` | Access Queries | AssetAccess.checkAlbumAccess (148), checkOwnerAccess (189), checkPartnerAccess (206) |
+| `server/src/services/asset-media.service.ts` | Upload | uploadAsset (132) |
+| `server/src/services/asset-media.service.ts` | Retrieval | downloadOriginal (249), viewThumbnail (265), playbackVideo (302) |
+| `server/src/services/asset.service.ts` | Asset Mutation | update (88), updateAll (142) |
+| `server/src/utils/search-filter.ts` | Search Policy | applyLockedVisibilityPolicy (43) |
+| `server/src/dtos/asset-media.dto.ts, server/src/dtos/asset.dto.ts` | Input Schemas | Upload/Update DTOs |
+
+**Findings/evidence:**
+
+**Finding 1 -** Locked assets are still accessible to album members after a single-asset visibility change
+
+**CWE:** CWE-863  
+**Related Artifiact:** SR-ASSET-05, SR-ASSET-06, the misuse case "Bypass Locked Folder Protection"
+
+**Evidence:** The bulk endpoint `PUT /assets` removes an asset from every album when it gets locked, as shown in Lines 188-193 in asset.service.ts
+
+The single-asset endpoint `PUT /assets/:id` accepts the same `visibility` field in asset.dto.ts (19) and writes it as asset,service.ts (107) with no album removal. Also, `checkAlbumAccess` does not apply a visibility filter like `checkOwnerAccess` (199) and `checkPartnerAccess` (219-224) do.
+
+**Impact:** An asset that is in a shared album and locked via the single-asset endpoint will keep its album membership and stay readable/downloadable by other album members even without a PIN-elevated session.
+
+**Mitigation:** Add the visibility predicate to `checkAlbumAccess` so the restriction is held at the query level no matter how an asset becomes locked.
+
+**Status:** Confirmed by code inspection, not tested.
+
+**Finding 2 -** Owner access path filters locked visibility by deny-list
+
+**CWE:** CWE-269  
+**Related Artifact:** SR-ASSET-06
+
+**Evidence:** `checkOwnerAccess` in `access.repository.ts` on Line 199 excludes a named value while `checkPartnerAccess` on that same class enumerates the values that it permits. 
+
+**Impact:** Currently no impact, but any potential future visibility state would be accessible by default on the owner path.
+
+**Mitigation:** Enumerate permitted values.
+
+**Status:** Confirmed by code inspection.
+
+**Finding 3 -** Upload ownership is server-derived
+
+**CWE:** CWE-639  
+**Related Artifact:** SR-ASSET-01
+
+**Evidence:** `AssetMediaCreateSchema` in `asset-media.service.ts` declares no owner field and `uploadAsset` sets `ownerID: auth.user.id` directly from the authenticated principal. New assets are set to default to `visibility: dto.visibility ?? AssetVisibility.Timeline` so an omitted value does not produce an unintended state, and a per-user quote is enforced before written at line 147. 
+
+SR-ASSET-01 is implemented as intended, there is no weakness identified. 
+
+**Finding 4 -** Client-Supplied asset reference on upload is access-checked
+
+**CWE:** CWE-639  
+**Related Artifact:** Misuse Case 2.2 (Access another member's private assets)
+
+**Evidence:** `livePhotoVideoId` in `asset-media.service.ts` is the only identifier accepted at upload that is provided by the client. `Permission.AssetUpdate` is required on the identifier by the session path, and the shared-link path requires both shared-link access and owner access with the elevation flag coded to false so a locked asset can never be linked through sharing.
+
+No weakness identified.
+
+**Finding 5 -** Authorization Failures do not disclose resource existence
+
+**CWE:** CWE-200  
+**Related Artifact:** SR-ASSET-03
+
+**Evidence:** `requireAccess` in `access.ts` compares the requested identifier against the allowed set and outputs a single `BadRequestException` that reads `Not Found or no <permission> access`. A nonexistent identifier and an unauthorized identifier produce the same response, preventing enumeration of other users' asset IDs.
+
+SR-ASSET-03 is implemented as intended, no weakness identified. 
 
 
 #### 3.3 Shared Albums and Public Links — Dillon
@@ -328,6 +397,8 @@ The findings are assessed in the context of the hypothetical professional photog
 | SHARE-03 | Shared link password storage | CWE-256 (candidate) | [Password storage](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L93-L107) | Low | High | Medium | Direct password storage observed in source. Database contents not independently verified. |
 | SHARE-04 | Password enforcement across shared asset endpoints | CWE-862, CWE-863 (review targets) | [Shared link password validation](https://github.com/immich-app/immich/blob/a703878dd77033f004c065951ab13622e35190bf/server/src/services/shared-link.service.ts#L30-L65) | Unknown | High | Potentially High | Password enforcement across all asset endpoints requires further verification. |
 | SHARE-05 | Custom email template HTML injection | CWE-79 (candidate) | [Semgrep results](reports/immich-semgrep-results.json) | Low | Medium | Low | Variable escaping verified in source. Exploitability not confirmed. |
+| ASSET-01 | Locked asset access through shared albums| CWE-863, CWE-862 | [Single vs. bulk update](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/services/asset.service.ts#L188-L193), [album access check](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/repositories/access.repository.ts#L148-L184) |Low if clients only use the bulk endpoint, Medium if the single-asset endpoint is used | High | Medium, High if clients use the single-asset endpoint | Inconsistency confirmed in source, not dynamically tested |
+| ASSET-02 | Visibility Filtering by deny-list on owner path |CWE-269 | [checkOwnerAccess](https://github.com/immich-app/immich/blob/c78f569ed4061b97a3aadacb851fc0e39b3788cf/server/src/repositories/access.repository.ts#L189-L202)| Low | Low | Low | Confirmed in source |
 
 <img width="726" height="682" alt="image" src="https://github.com/user-attachments/assets/eb91d606-25a1-4c08-8a10-b5ace0ce7ec7" />
 
@@ -403,7 +474,7 @@ Each member: What did you learn from the assignment? What did you find most usef
 Pending.
 
 #### Matthew
-Pending.
+For this deliverable I was tasked with reviewing the code related to asset upload and private access. Immich's documentation was key in helping me navigate the source code during this assignment, and I found that Immich's authorization logic is centralized pretty well, with every asset endpoint routed through the same access check. The biggest weakness I found during my code review was an inconsistency between two endpoints, the bulk endpoint and the single-asset endpoint, that are meant to do the same thing when removing assets from albums when it becomes locked. This simple logic inconsistency would be very easy to miss in testing but creates a very impactful risk that could affect a client's privacy, which goes to show the importance of very thorough testing.
 
 #### Dillon
 This assignment helped me understand how to take the threats we identified in our previous assignments and look for them in the actual source code. Reviewing Immich's shared album and public link functionality gave me a better understanding of how authorization and access controls are implemented. I found using Semgrep alongside manual code review to be the most useful part of the assignment. It showed me that automated tools can help identify potential weaknesses, but understanding the code itself is important when determining whether something is actually a vulnerability.
